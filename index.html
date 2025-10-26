@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earning Files Downloader</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="//libtl.com/sdk.js" data-zone="10052688" data-sdk="show_10052688" onerror="console.error('Monetag SDK failed to load')"></script>
+</head>
+<body>
+  <div style="font-family: Arial, sans-serif; margin: 0; padding: 10px; background: linear-gradient(135deg, #f5f5f5, #e0e0e0); color: #333; overflow-x: hidden;">
+    <div style="background: linear-gradient(90deg, #0088cc, #ff4444); color: white; text-align: center; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; overflow: hidden;">
+      <div style="position: absolute; top: 10px; left: 10px; width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%;"></div>
+      <h1 style="margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 1px;">Earning Files Downloader</h1>
+      <p style="margin: 5px 0 0; font-size: 14px; opacity: 0.9;">Watch Ads, Earn & Download Files!</p>
+    </div>
+
+    <div style="max-width: 400px; margin: 20px auto;">
+      <div style="display: flex; justify-content: space-around; background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <div style="font-weight: bold; color: #4CAF50; text-align: center; flex: 1; padding: 5px;">
+          <div id="adsProgress" style="width: 50px; height: 50px; background: conic-gradient(#4CAF50 0%, #ddd 0%); border-radius: 50%; position: relative; margin: 0 auto 5px;">
+            <div id="adsLeft" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px; white-space: nowrap;">Ads Left: 4</div>
+          </div>
+        </div>
+        <div style="font-weight: bold; color: #4CAF50; text-align: center; flex: 1; padding: 5px;">
+          <div id="usdtProgress" style="width: 50px; height: 50px; background: conic-gradient(#4CAF50 0%, #ddd 0%); border-radius: 50%; position: relative; margin: 0 auto 5px;">
+            <div id="usdtDisplay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px; white-space: nowrap;">Earned: 0 USDT</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: #fff; padding: 10px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; text-align: center;">
+        <select id="withdrawalMethod" style="width: 90%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; margin-bottom: 10px;">
+          <option value="ton">TON Address</option>
+          <option value="payeer">Payeer ID</option>
+        </select>
+        <input id="withdrawalInput" type="text" placeholder="Enter TON Address or Payeer ID" style="width: 90%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; margin-bottom: 10px;">
+        <button id="payoutBtn" disabled style="background: linear-gradient(90deg, #9C27B0, #E040FB); color: white; border: none; padding: 12px 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(156,39,176,0.3); cursor: pointer; margin-top: 5px;">Payout</button>
+        <p style="font-size: 12px; color: #666;">Minimum withdrawal: 0.01 USDT (TON) / USD (Payeer)</p>
+        <p id="withdrawalStatus" style="font-size: 12px; color: #ff8800;"></p>
+      </div>
+
+      <div style="text-align: center;">
+        <h2 style="color: #0088cc; margin-bottom: 15px; font-size: 20px; text-transform: uppercase;">Available Files</h2>
+        <div style="background: white; border-radius: 15px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); display: flex; align-items: center; margin-bottom: 20px;">
+          <div style="width: 90px; height: 90px; background: linear-gradient(45deg, #ff6b6b, #4ecdc4); border-radius: 15px; margin-right: 20px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold;">📥</div>
+          <div style="flex: 1;">
+            <h3 style="margin: 0; color: #333; font-size: 20px; font-weight: 600;">Top Earning Telegram Mini App Image</h3>
+            <p style="margin: 8px 0; color: #666; font-size: 14px;">Unlock by Watching 4 Ads</p>
+            <button id="watchAdsBtn" style="background: linear-gradient(90deg, #ff4444, #ff8c00); color: white; border: none; padding: 12px 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(255,68,68,0.3); cursor: pointer; margin-top: 5px;">Watch Ads</button>
+            <button id="downloadBtn" disabled style="background: linear-gradient(90deg, #4CAF50, #00e676); color: white; border: none; padding: 12px 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(76,175,80,0.3); cursor: not-allowed; opacity: 0.6; margin-top: 5px;">Download & Earn 0.001 USDT</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center;">
+        <h2 style="color: #0088cc; margin-bottom: 15px; font-size: 20px; text-transform: uppercase;">Withdrawal History</h2>
+        <div id="withdrawalHistory" style="background: white; border-radius: 15px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); margin-bottom: 20px; text-align: left;">
+          <p style="color: #666; font-size: 14px;">No withdrawal history yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="position: fixed; bottom: 0; left: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1);">
+      <button id="profileBtn" style="background: none; border: none; color: #0088cc; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center;">
+        <span style="font-size: 12px;">Profile</span>
+        <div id="profileName">Guest</div>
+      </button>
+      <button id="adsBtn" style="background: none; border: none; color: #0088cc; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center;">
+        <span style="font-size: 12px;">Ads</span>
+      </button>
+      <button id="leaderboardBtn" style="background: none; border: none; color: #0088cc; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center;">
+        <span style="font-size: 12px;">Leaderboard</span>
+      </button>
+      <button id="walletBtn" style="background: none; border: none; color: #0088cc; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center;">
+        <span style="font-size: 12px;">Wallet</span>
+      </button>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const tg = window.Telegram?.WebApp || { initDataUnsafe: { user: { first_name: 'Guest', id: null } }, ready: () => {}, expand: () => {}, showAlert: alert };
+        const userId = tg.initDataUnsafe.user?.id || 'guest';
+        let usdtEarned = parseFloat(localStorage.getItem(`usdt_${userId}`)) || 0;
+        let adsLeft = 4, adsWatched = 0;
+        const adsPerFile = 4;
+        const usdtPerDownload = 0.001; // 0.001 USDT per download
+        const imageUrl = 'https://via.placeholder.com/400x300?text=Earning+Image';
+        const userName = tg.initDataUnsafe.user ? tg.initDataUnsafe.user.first_name || 'Guest' : 'Guest';
+        document.getElementById('profileName').textContent = userName;
+        const botToken = '8435991981:AAFuT9iE1pEx55bLtZJCgN-YDtm9E3q176M';
+        const channelUsername = 'Downloadearn1';
+
+        const watchAdsBtn = document.getElementById('watchAdsBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const payoutBtn = document.getElementById('payoutBtn');
+        const withdrawalMethod = document.getElementById('withdrawalMethod');
+        const withdrawalInput = document.getElementById('withdrawalInput');
+        const withdrawalStatus = document.getElementById('withdrawalStatus');
+        const withdrawalHistory = document.getElementById('withdrawalHistory');
+
+        // Load withdrawal history from localStorage
+        let withdrawalHistoryData = JSON.parse(localStorage.getItem(`withdrawalHistory_${userId}`)) || [];
+
+        function updatePayoutButton() {
+          const isValidInput = withdrawalInput.value.trim() !== '';
+          payoutBtn.disabled = usdtEarned < 0.01 || !isValidInput;
+          payoutBtn.style.cursor = payoutBtn.disabled ? 'not-allowed' : 'pointer';
+          payoutBtn.style.opacity = payoutBtn.disabled ? '0.6' : '1';
+        }
+
+        function updateUI() {
+          document.getElementById('usdtDisplay').textContent = `Earned: ${usdtEarned.toFixed(3)} USDT`;
+          document.getElementById('adsLeft').textContent = `Ads Left: ${adsLeft}`;
+          const adsProgress = document.getElementById('adsProgress');
+          const usdtProgress = document.getElementById('usdtProgress');
+          adsProgress.style.background = `conic-gradient(#4CAF50 ${((adsPerFile - adsLeft) / adsPerFile) * 100}%, #ddd 0%)`;
+          usdtProgress.style.background = `conic-gradient(#4CAF50 ${Math.min((usdtEarned / 0.1) * 100, 100)}%, #ddd 0%)`;
+          updatePayoutButton();
+          localStorage.setItem(`usdt_${userId}`, usdtEarned);
+          updateWithdrawalHistoryUI();
+        }
+
+        function updateWithdrawalHistoryUI() {
+          if (withdrawalHistoryData.length === 0) {
+            withdrawalHistory.innerHTML = '<p style="color: #666; font-size: 14px;">No withdrawal history yet.</p>';
+            return;
+          }
+          withdrawalHistory.innerHTML = withdrawalHistoryData.map((entry, index) => `
+            <div style="padding: 10px; border-bottom: 1px solid #eee; font-size: 14px;">
+              <p><strong>Date:</strong> ${new Date(entry.timestamp).toLocaleString()}</p>
+              <p><strong>Method:</strong> ${entry.method}</p>
+              <p><strong>Address/ID:</strong> ${entry.address}</p>
+              <p><strong>Amount:</strong> ${entry.amountUSDT.toFixed(3)} ${entry.method === 'payeer' ? 'USD' : 'USDT'}</p>
+              <p><strong>Status:</strong> <span style="color: ${entry.status === 'Success' ? '#4CAF50' : '#ff8800'}">${entry.status}</span></p>
+            </div>
+          `).join('');
+          localStorage.setItem(`withdrawalHistory_${userId}`, JSON.stringify(withdrawalHistoryData));
+        }
+
+        function sendWithdrawalRequestToTelegram(usdtAmount, address, method) {
+          const methodLabel = method === 'ton' ? 'TON Address' : 'Payeer ID';
+          const currency = method === 'payeer' ? 'USD' : 'USDT';
+          const message = `
+💸 *New Withdrawal Request!*
+👤 *User:* ${userName} (ID: ${userId})
+🏷️ *Method:* ${methodLabel}
+🏷️ *Address/ID:* \`${address}\`
+🪙 *Amount:* ${usdtAmount.toFixed(3)} ${currency}
+⏳ Status: Pending
+          `;
+          fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: `@${channelUsername}`,
+              text: message,
+              parse_mode: 'Markdown'
+            })
+          }).then(res => res.json())
+            .then(data => {
+              if (data.ok) tg.showAlert('Withdrawal request sent to Telegram!');
+              else tg.showAlert('Failed to send request to Telegram.');
+            })
+            .catch(err => tg.showAlert('Error sending request to Telegram.'));
+        }
+
+        function sendWithdrawalSuccessToTelegram(usdtAmount, address, method) {
+          const methodLabel = method === 'ton' ? 'TON Address' : 'Payeer ID';
+          const currency = method === 'payeer' ? 'USD' : 'USDT';
+          const message = `
+✅ *Withdrawal Success!*
+👤 *User:* ${userName} (ID: ${userId})
+🏷️ *Method:* ${methodLabel}
+🏷️ *Address/ID:* \`${address}\`
+🪙 *Amount:* ${usdtAmount.toFixed(3)} ${currency}
+🕒 *Completed:* ${new Date().toLocaleString()}
+          `;
+          fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: `@${channelUsername}`, // Send to channel for success confirmation
+              text: message,
+              parse_mode: 'Markdown'
+            })
+          }).then(res => res.json())
+            .then(data => {
+              if (!data.ok) console.error('Failed to send success message to Telegram channel.');
+            })
+            .catch(err => console.error('Error sending success message to Telegram:', err));
+        }
+
+        function showAd(callback) {
+          if (typeof show_10052688 === 'function') {
+            show_10052688().then(() => {
+              tg.showAlert('Ad Completed!');
+              callback();
+            }).catch(() => {
+              tg.showAlert('Ad Failed, using demo mode');
+              setTimeout(callback, 2000);
+            });
+          } else {
+            console.error('Monetag SDK not loaded, using demo mode');
+            setTimeout(() => {
+              tg.showAlert('Ad Completed (Demo)');
+              callback();
+            }, 2000);
+          }
+        }
+
+        watchAdsBtn.addEventListener('click', () => {
+          if (adsLeft > 0) {
+            showAd(() => {
+              adsWatched++;
+              adsLeft--;
+              if (adsWatched >= adsPerFile) {
+                downloadBtn.disabled = false;
+                downloadBtn.style.cursor = 'pointer';
+                downloadBtn.style.opacity = '1';
+                tg.showAlert('File Unlocked! Now Download to Earn.');
+                adsWatched = 0;
+              }
+              updateUI();
+              if (adsLeft === 0) {
+                watchAdsBtn.disabled = true;
+                watchAdsBtn.style.cursor = 'not-allowed';
+                watchAdsBtn.style.opacity = '0.6';
+              }
+            });
+          } else {
+            tg.showAlert('No ads left to unlock the file!');
+          }
+        });
+
+        downloadBtn.addEventListener('click', () => {
+          if (!downloadBtn.disabled) {
+            const link = document.createElement('a');
+            link.href = imageUrl;
+            link.download = 'earning_image.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            usdtEarned += usdtPerDownload;
+            tg.showAlert(`File Downloaded! Earned ${usdtPerDownload} USDT`);
+            downloadBtn.disabled = true;
+            downloadBtn.style.cursor = 'not-allowed';
+            downloadBtn.style.opacity = '0.6';
+            adsLeft = 4;
+            adsWatched = 0;
+            watchAdsBtn.disabled = false;
+            watchAdsBtn.style.cursor = 'pointer';
+            watchAdsBtn.style.opacity = '1';
+            updateUI();
+          }
+        });
+
+        [withdrawalMethod, withdrawalInput].forEach(element => element.addEventListener('input', updatePayoutButton));
+
+        payoutBtn.addEventListener('click', () => {
+          const method = withdrawalMethod.value;
+          const address = withdrawalInput.value.trim();
+          const usdtRequired = 0.01; // Minimum withdrawal in USDT or USD
+
+          if (!address) {
+            tg.showAlert(`Enter ${method === 'ton' ? 'TON Address' : 'Payeer ID'}!`);
+            return;
+          }
+          if (usdtEarned < usdtRequired) {
+            tg.showAlert(`Minimum withdrawal is 0.01 ${method === 'payeer' ? 'USD' : 'USDT'}. You have ${usdtEarned.toFixed(3)} USDT`);
+            return;
+          }
+
+          // Deduct USDT immediately
+          usdtEarned -= usdtRequired;
+
+          // Add to withdrawal history
+          const withdrawalEntry = {
+            timestamp: Date.now(),
+            method: method,
+            address: address,
+            amountUSDT: usdtRequired,
+            status: 'Pending'
+          };
+          withdrawalHistoryData.push(withdrawalEntry);
+          const withdrawalIndex = withdrawalHistoryData.length - 1;
+
+          withdrawalStatus.textContent = 'Withdrawal Status: ⏳ Pending';
+          payoutBtn.disabled = true;
+
+          // Send initial request to Telegram channel
+          sendWithdrawalRequestToTelegram(usdtRequired, address, method);
+
+          // Set timeout for 12 hours (43,200,000 ms)
+          setTimeout(() => {
+            withdrawalStatus.textContent = 'Withdrawal Status: ✅ Success';
+            withdrawalHistoryData[withdrawalIndex].status = 'Success';
+            tg.showAlert(`Withdrawal of ${usdtRequired.toFixed(3)} ${method === 'payeer' ? 'USD' : 'USDT'} completed!`);
+            sendWithdrawalSuccessToTelegram(usdtRequired, address, method);
+            updateUI();
+          }, 43200000); // 12 hours in milliseconds
+
+          updateUI(); // Update UI immediately after deducting USDT and adding to history
+        });
+
+        document.getElementById('profileBtn').addEventListener('click', () => tg.showAlert(`Profile: Welcome, ${userName}!`));
+        document.getElementById('adsBtn').addEventListener('click', () => tg.showAlert('Ads Section: Watch ads under Available Files!'));
+        document.getElementById('leaderboardBtn').addEventListener('click', () => tg.showAlert('Leaderboard: Coming Soon!'));
+        document.getElementById('walletBtn').addEventListener('click', () => tg.showAlert('Wallet Section: Enter TON address or Payeer ID above.'));
+        updateUI();
+      });
+    </script>
+  </div>
+</body>
+</html>
